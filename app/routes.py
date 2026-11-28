@@ -268,3 +268,19 @@ def handle_method_not_allowed(error):
 def handle_server_error(error):
     db.session.rollback()
     return jsonify({"error": "internal server error"}), 500
+
+
+
+@api.app_errorhandler(400)
+def handle_bad_request(error):
+    return jsonify({"error": "bad request"}), 400
+
+
+@api.app_errorhandler(401)
+def handle_unauthorized(error):
+    return jsonify({"error": "authentication required"}), 401
+
+
+@api.app_errorhandler(403)
+def handle_forbidden(error):
+    return jsonify({"error": "forbidden"}), 403

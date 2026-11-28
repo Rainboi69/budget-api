@@ -252,3 +252,19 @@ def delete_budget(budget_id):
 def list_users():
     users = User.query.order_by(User.id).all()
     return jsonify([u.to_dict() for u in users]), 200
+
+@api.app_errorhandler(404)
+def handle_not_found(error):
+    return jsonify({"error": "not found"}), 404
+
+
+@api.app_errorhandler(405)
+def handle_method_not_allowed(error):
+    allow = ", ".join(error.valid_methods or [])
+    return jsonify({"error": "method not allowed"}), 405, {"Allow": allow}
+
+
+@api.app_errorhandler(500)
+def handle_server_error(error):
+    db.session.rollback()
+    return jsonify({"error": "internal server error"}), 500

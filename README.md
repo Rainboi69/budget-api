@@ -119,3 +119,12 @@ Run against the local server with two users.
 - **Missing id:** `PATCH /budgets/9999` returns 404, `{"error":"budget not found"}`.
 - **Delete removes the row:** `DELETE /budgets/<id>` as the owner returns 204 with no body. A following `GET` and a second `DELETE` both return 404.
 - **No authorization gap:** another user's `PATCH` and `DELETE` on the owner's budget both return 403, `{"error":"forbidden"}`, and the budget is unchanged.
+
+## Error handling test evidence
+
+Run against the local server.
+
+- **Unknown URL:** `GET /nope` returns 404 with `Content-Type: application/json` and `{"error":"not found"}`. Before the handler it returned Flask's HTML page.
+- **Wrong method:** `DELETE /health` returns 405 with `{"error":"method not allowed"}` and an `Allow` header.
+- **Bad JSON:** `POST /auth/login` with malformed JSON returns 400, `{"error":"JSON body required"}`.
+- **Route-level errors are unchanged:** a missing budget still returns 404, `{"error":"budget not found"}`.

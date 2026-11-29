@@ -128,3 +128,20 @@ Run against the local server.
 - **Wrong method:** `DELETE /health` returns 405 with `{"error":"method not allowed"}` and an `Allow` header.
 - **Bad JSON:** `POST /auth/login` with malformed JSON returns 400, `{"error":"JSON body required"}`.
 - **Route-level errors are unchanged:** a missing budget still returns 404, `{"error":"budget not found"}`.
+
+## Pagination
+
+`GET /budgets` returns one page of the caller's budgets, newest month first.
+
+- `page` (default 1) and `per_page` (default 10, maximum 50) must be positive integers. Anything else returns 400, `{"error": "..."}`.
+- Response: `{"items": [...], "page": 1, "per_page": 10, "total": 2, "pages": 1}`. `total` counts only the caller's budgets.
+- A page past the end returns 200 with `"items": []`.
+
+### Pagination test evidence
+
+Run against the local server with two users.
+
+- `GET /budgets?page=1&per_page=1` returns budget 4, and `page=2` returns budget 3, with `pages` 2.
+- `GET /budgets?page=99&per_page=1` returns 200 with `"items": []`.
+- `page=abc`, `page=0`, and `per_page=51` each return 400.
+- A second user's list contains only their own budget.

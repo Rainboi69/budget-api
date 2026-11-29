@@ -1,13 +1,13 @@
 from flask import Flask
 from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
 from app.extensions import db, migrate
+from app.budgets import budgets_bp  # import the new budgets blueprint
 
 CONFIGS = {
     "development": DevelopmentConfig,
     "testing": TestingConfig,
     "production": ProductionConfig,
 }
-
 
 def create_app(config_name: str):
     app = Flask(__name__)
@@ -24,5 +24,7 @@ def create_app(config_name: str):
     from app import models  # noqa: F401
     from app.routes import api
     app.register_blueprint(api)
+
+    app.register_blueprint(budgets_bp)  # register the budgets blueprint
 
     return app

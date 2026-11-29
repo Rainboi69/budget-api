@@ -223,7 +223,7 @@ def list_budgets():
 
     pagination = (
         Budget.query.filter_by(user_id=g.current_user.id)
-        .order_by(Budget.month.desc())
+        .order_by(Budget.id.asc())
         .paginate(page=page, per_page=per_page, error_out=False)
     )
     return jsonify(

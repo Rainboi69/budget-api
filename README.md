@@ -131,7 +131,7 @@ Run against the local server.
 
 ## Pagination
 
-`GET /budgets` returns one page of the caller's budgets, newest month first.
+`GET /budgets` returns one page of the caller's budgets, ordered by id, oldest first.
 
 - `page` (default 1) and `per_page` (default 10, maximum 50) must be positive integers. Anything else returns 400, `{"error": "..."}`.
 - Response: `{"items": [...], "page": 1, "per_page": 10, "total": 2, "pages": 1}`. `total` counts only the caller's budgets.

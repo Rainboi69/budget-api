@@ -4,7 +4,7 @@ from flask import Blueprint, g, jsonify, request
 
 from app.extensions import db
 from app.models import Budget, User
-from app.security import admin_required, make_token, token_required
+from app.security import make_token, token_required
 
 api = Blueprint("api", __name__)
 
@@ -111,33 +111,6 @@ def get_owned_budget(budget_id):
     return budget, None
 
 
-@api.route("/budgets", methods=["POST"])
-@token_required
-def create_budget():
-    body = request.get_json(silent=True)
-    if not isinstance(body, dict):
-        return jsonify({"error": "JSON body required"}), 400
-
-    month = body.get("month")
-    planned = body.get("planned")
-    actual = body.get("actual", 0)
-
-    if not isinstance(month, str) or not MONTH_RE.match(month):
-        return jsonify({"error": "month must be in YYYY-MM format"}), 400
-    if not is_amount(planned) or not is_amount(actual):
-        return jsonify({"error": "planned and actual must be non-negative numbers"}), 400
-
-    exists = Budget.query.filter_by(user_id=g.current_user.id, month=month).first()
-    if exists:
-        return jsonify({"error": f"budget already exists for {month}"}), 400
-
-    # owner comes from the token, never from the request body
-    budget = Budget(user_id=g.current_user.id, month=month, planned=planned, actual=actual)
-    db.session.add(budget)
-    db.session.commit()
-    return jsonify(budget.to_dict()), 201
-
-
 DEFAULT_PER_PAGE = 10
 MAX_PER_PAGE = 50
 
@@ -226,14 +199,6 @@ def delete_budget(budget_id):
     db.session.delete(budget)
     db.session.commit()
     return "", 204
-
-
-@api.route("/admin/users", methods=["GET"])
-@token_required
-@admin_required
-def list_users():
-    users = User.query.order_by(User.id).all()
-    return jsonify([u.to_dict() for u in users]), 200
 
 
 @api.app_errorhandler(404)

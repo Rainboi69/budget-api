@@ -84,3 +84,29 @@ HTTP 200
 
 --- cleanup: owner deletes test budget 12 (expect 204)
 HTTP 204
+
+=== Ownership on budget 3 (owner: alice, non-owner: bob) ===
+--- 1. owner GET (baseline)
+{"actual":900.0,"difference":100.0,"id":3,"month":"2027-01","planned":1000.0}
+
+HTTP 200
+--- 2. non-owner GET
+{"error":"forbidden"}
+
+HTTP 403
+--- 3. non-owner PATCH planned=1
+{"error":"forbidden"}
+
+HTTP 403
+--- 4. owner GET after the PATCH attempt (unchanged)
+{"actual":900.0,"difference":100.0,"id":3,"month":"2027-01","planned":1000.0}
+
+HTTP 200
+--- 5. non-owner DELETE
+{"error":"forbidden"}
+
+HTTP 403
+--- 6. owner GET after the DELETE attempt (still present)
+{"actual":900.0,"difference":100.0,"id":3,"month":"2027-01","planned":1000.0}
+
+HTTP 200

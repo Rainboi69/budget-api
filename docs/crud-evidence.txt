@@ -1,0 +1,86 @@
+=== CRUD happy path (owner: alice-new@example.com) ===
+--- 1. CREATE  POST /budgets
+{"actual":350.0,"difference":50.0,"id":12,"month":"2028-01","planned":400.0}
+
+HTTP 201
+--- 2. READ  GET /budgets/12
+{"actual":350.0,"difference":50.0,"id":12,"month":"2028-01","planned":400.0}
+
+HTTP 200
+--- 3. UPDATE  PATCH /budgets/12  planned=450
+{"actual":350.0,"difference":100.0,"id":12,"month":"2028-01","planned":450.0}
+
+HTTP 200
+--- 4. READ again (shows the saved change)
+{"actual":350.0,"difference":100.0,"id":12,"month":"2028-01","planned":450.0}
+
+HTTP 200
+--- 5. LIST  GET /budgets?page=1&per_page=2
+{"items":[{"actual":900.0,"difference":100.0,"id":3,"month":"2027-01","planned":1000.0},{"actual":1000.0,"difference":500.0,"id":4,"month":"2027-02","planned":1500.0}],"page":1,"pages":5,"per_page":2,"total":9}
+
+HTTP 200
+--- 6. DELETE  DELETE /budgets/12
+HTTP 204
+--- 7. READ after delete
+{"error":"budget not found"}
+
+HTTP 404
+
+=== Ownership: Alice owns budget 12, Bob is the non-owner ===
+--- Bob GET (expect 403)
+{"error":"forbidden"}
+
+HTTP 403
+--- Bob PATCH (expect 403)
+{"error":"forbidden"}
+
+HTTP 403
+--- Bob DELETE (expect 403)
+{"error":"forbidden"}
+
+HTTP 403
+--- Alice GET, unchanged (expect 200, planned 200)
+{"actual":100.0,"difference":100.0,"id":12,"month":"2028-03","planned":200.0}
+
+HTTP 200
+
+=== Authentication failures (401) ===
+--- no token
+{"error":"authentication required"}
+
+HTTP 401
+--- tampered token
+{"error":"invalid or expired token"}
+
+HTTP 401
+
+=== Error cases ===
+--- missing budget (expect 404)
+{"error":"budget not found"}
+
+HTTP 404
+--- invalid body (expect 400)
+{"error":"planned and actual must be non-negative numbers"}
+
+HTTP 400
+--- invalid page (expect 400)
+{"error":"page must be a positive integer"}
+
+HTTP 400
+--- unknown URL (expect 404 JSON)
+{"error":"not found"}
+
+HTTP 404
+
+=== Admin route /admin/users ===
+--- no token (expect 401)
+HTTP 401
+--- normal user Bob (expect 403)
+{"error":"admin only"}
+
+HTTP 403
+--- admin Alice (expect 200)
+HTTP 200
+
+--- cleanup: owner deletes test budget 12 (expect 204)
+HTTP 204

@@ -191,15 +191,50 @@ def create_budget():
     return jsonify(budget.to_dict()), 201
 
 
+DEFAULT_PER_PAGE = 10
+MAX_PER_PAGE = 50
+
+
+def parse_positive_int(name, default, maximum=None):
+    """Read a positive integer from the query string. Return (value, error)."""
+    raw = request.args.get(name)
+    if raw is None:
+        return default, None
+    try:
+        value = int(raw)
+    except ValueError:
+        return None, f"{name} must be a positive integer"
+    if value < 1:
+        return None, f"{name} must be a positive integer"
+    if maximum is not None and value > maximum:
+        return None, f"{name} must be at most {maximum}"
+    return value, None
+
+
 @api.route("/budgets", methods=["GET"])
 @token_required
 def list_budgets():
-    budgets = (
+    page, error = parse_positive_int("page", 1)
+    if error:
+        return jsonify({"error": error}), 400
+    per_page, error = parse_positive_int("per_page", DEFAULT_PER_PAGE, MAX_PER_PAGE)
+    if error:
+        return jsonify({"error": error}), 400
+
+    pagination = (
         Budget.query.filter_by(user_id=g.current_user.id)
         .order_by(Budget.month.desc())
-        .all()
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
-    return jsonify([b.to_dict() for b in budgets]), 200
+    return jsonify(
+        {
+            "items": [b.to_dict() for b in pagination.items],
+            "page": page,
+            "per_page": per_page,
+            "total": pagination.total,
+            "pages": pagination.pages,
+        }
+    ), 200
 
 
 @api.route("/budgets/<int:budget_id>", methods=["GET"])
@@ -253,6 +288,7 @@ def list_users():
     users = User.query.order_by(User.id).all()
     return jsonify([u.to_dict() for u in users]), 200
 
+
 @api.app_errorhandler(404)
 def handle_not_found(error):
     return jsonify({"error": "not found"}), 404
@@ -268,7 +304,6 @@ def handle_method_not_allowed(error):
 def handle_server_error(error):
     db.session.rollback()
     return jsonify({"error": "internal server error"}), 500
-
 
 
 @api.app_errorhandler(400)

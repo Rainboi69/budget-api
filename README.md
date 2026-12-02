@@ -145,3 +145,12 @@ Run against the local server with two users.
 - `GET /budgets?page=99&per_page=1` returns 200 with `"items": []`.
 - `page=abc`, `page=0`, and `per_page=51` each return 400.
 - A second user's list contains only their own budget.
+
+## Running the tests
+
+Install the dev requirements and run pytest:
+
+    pip install -r requirements-dev.txt
+    pytest -q
+
+The tests use an in-memory SQLite database (the testing config), so they never touch development or production data. They cover amount validation, 401 vs 403, ownership (a non-owner's GET, PATCH and DELETE are refused and nothing changes), pagination, and the admin route.

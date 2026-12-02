@@ -9,7 +9,7 @@ from app.budgets import budgets_bp
 MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 def is_amount(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1_000_000_000
 
 @budgets_bp.route("/budgets", methods=["POST"])
 @token_required

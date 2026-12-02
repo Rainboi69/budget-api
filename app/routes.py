@@ -98,7 +98,7 @@ MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 def is_amount(value):
     # numbers only (bool is a subclass of int, so exclude it), and not negative
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1_000_000_000
 
 
 def get_owned_budget(budget_id):

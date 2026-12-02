@@ -5,6 +5,7 @@ from flask import Blueprint, g, jsonify, request
 from app.extensions import db
 from app.models import Budget, User
 from app.security import make_token, token_required
+from app.validation import is_amount
 
 api = Blueprint("api", __name__)
 
@@ -93,12 +94,8 @@ def update_profile():
     return jsonify(g.current_user.to_dict()), 200
 
 
-MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
-def is_amount(value):
-    # numbers only (bool is a subclass of int, so exclude it), and not negative
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1_000_000_000
 
 
 def get_owned_budget(budget_id):

@@ -1,15 +1,12 @@
-import re
 from flask import request, jsonify, g
 from app.extensions import db
 from app.models import Budget
 from app.security import token_required
 from app.budgets import budgets_bp
+from app.validation import MONTH_RE, is_amount
 
 
-MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
-def is_amount(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1_000_000_000
 
 @budgets_bp.route("/budgets", methods=["POST"])
 @token_required

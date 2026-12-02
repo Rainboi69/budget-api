@@ -25,6 +25,7 @@ Live URL: https://budget-api-3ftq.onrender.com
 |---|---|---|
 | `SECRET_KEY` | Yes | Flask secret key. The app will not start without it. |
 | `JWT_SECRET` | No | Signs login tokens. Falls back to `SECRET_KEY`. |
+| `JWT_EXPIRES_MINUTES` | No | How long a login token lasts, in minutes. Defaults to 60. |
 | `DATABASE_URL` | Production only | Database connection string. Development falls back to `sqlite:///dev.db`. |
 | `TEST_DATABASE_URL` | No | Test database. Defaults to in-memory SQLite. |
 

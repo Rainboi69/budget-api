@@ -1,6 +1,6 @@
 import pytest
 
-from app.routes import is_amount
+from app.validation import is_amount
 
 
 @pytest.mark.parametrize("value", [0, 1500.5, 1_000_000_000])

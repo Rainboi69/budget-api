@@ -154,3 +154,13 @@ Install the dev requirements and run pytest:
     pytest -q
 
 The tests use an in-memory SQLite database (the testing config), so they never touch development or production data. They cover amount validation, 401 vs 403, ownership (a non-owner's GET, PATCH and DELETE are refused and nothing changes), pagination, and the admin route.
+
+## Known limitations
+
+This is a learning project, and these are deliberate tradeoffs I know about:
+
+- No rate limiting on login, so repeated password guesses are not throttled. A production version would add it, for example with Flask-Limiter.
+- Tokens cannot be revoked. There is no logout or token blacklist, so a token stays valid until it expires (60 minutes by default, set by JWT_EXPIRES_MINUTES).
+- Registering with an email that already exists returns 409, which reveals that the email has an account.
+- Requesting a budget that does not exist returns 404, while one owned by someone else returns 403. This lets a logged-in user tell which budget ids exist. I kept the distinction on purpose so clients get accurate errors.
+- The live app runs on Render's free tier, so the first request after a period of inactivity can take about 30 seconds while it wakes up.

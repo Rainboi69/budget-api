@@ -28,6 +28,7 @@ Live URL: https://budget-api-3ftq.onrender.com
 | `JWT_EXPIRES_MINUTES` | No | How long a login token lasts, in minutes. Defaults to 60. |
 | `DATABASE_URL` | Production only | Database connection string. Development falls back to `sqlite:///dev.db`. |
 | `TEST_DATABASE_URL` | No | Test database. Defaults to in-memory SQLite. |
+| `APP_ENV` | No | Which config to load: `development` (default), `testing` or `production`. Docker Compose sets `production`, which requires `DATABASE_URL`. |
 
 ## API endpoints
 
@@ -79,9 +80,12 @@ Requires Docker Desktop (or Docker Engine with the Compose plugin).
    `git clone https://github.com/Rainboi69/budget-api.git && cd budget-api`
 2. Start the app and a Postgres database:
    `docker compose up --build`
-3. Wait for the log line `Listening at: http://0.0.0.0:8000`, then check it:
+3. Wait for the log line `Listening at: http://0.0.0.0:8000`, then, in a second terminal, check it:
    `curl http://localhost:8000/health`
-4. Stop it with Ctrl+C, then `docker compose down` (add `-v` to also delete the database volume).
+4. In the same second terminal, register a user and log in (the login response contains a token):
+   `curl -s -H "Content-Type: application/json" -d '{"email":"you@example.com","password":"CheckPass123!"}' http://localhost:8000/auth/register`
+   `curl -s -H "Content-Type: application/json" -d '{"email":"you@example.com","password":"CheckPass123!"}' http://localhost:8000/auth/login`
+5. Stop it with Ctrl+C in the first terminal, then `docker compose down` (add `-v` to also delete the database volume).
 
 The compose file runs database migrations automatically on startup. Set your own secret with `SECRET_KEY=your-long-random-string docker compose up --build`. If you don't, a throwaway local default is used, which is fine for trying it out but not for a real deployment.
 
